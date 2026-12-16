@@ -78,6 +78,11 @@ class MainActivity : AppCompatActivity() {
         }
 
 
+        val btnAssistant = findViewById<ImageButton>(R.id.btn_assistant)
+        btnAssistant.setOnClickListener {
+            startActivity(Intent(this, AssistantActivity::class.java))
+        }
+
         val btnAbout = findViewById<ImageButton>(R.id.btn_about)
         btnAbout.setOnClickListener {
             startActivity(Intent(this, AboutActivity::class.java))

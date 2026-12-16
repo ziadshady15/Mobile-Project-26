@@ -1,9 +1,10 @@
 package com.example.mobile_project
 
-import android.util.Patterns
-
-// Helper class that checks the form fields (like the Addition class in Lab 01)
 class ContactValidator {
+
+    private val emailRegex = Regex(
+        "[a-zA-Z0-9+._%\\-]{1,256}@[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}(\\.[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25})+"
+    )
 
     // At least 2 characters that are not spaces
     fun isValidName(name: String): Boolean {
@@ -18,7 +19,7 @@ class ContactValidator {
 
     // Email is optional: empty is OK, otherwise it must look like an email address
     fun isValidEmail(email: String): Boolean {
-        return email.isEmpty() || Patterns.EMAIL_ADDRESS.matcher(email).matches()
+        return email.isEmpty() || emailRegex.matches(email)
     }
 
     // "010 1234 5678" -> "01012345678" (saved without spaces)

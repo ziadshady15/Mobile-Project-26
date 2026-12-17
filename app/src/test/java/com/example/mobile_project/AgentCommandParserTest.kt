@@ -74,4 +74,62 @@ class AgentCommandParserTest {
         assertEquals("CALL", parser.parse("Calling||CALL;id=3").command!!.type)
     }
 
+    @Test
+    fun `SMS command keeps spaces in the body`() {
+        val command = parser.parse("Sending||SMS;id=2;body=I'm late").command!!
+        assertEquals("SMS", command.type)
+        assertEquals("I'm late", command.params["body"])
+    }
+
+    @Test
+    fun `EMAIL command`() {
+        val command = parser.parse("Opening email||EMAIL;id=2;subject=Meeting").command!!
+        assertEquals("EMAIL", command.type)
+        assertEquals("Meeting", command.params["subject"])
+    }
+
+    @Test
+    fun `FILL command`() {
+        val command = parser.parse("Check the form||FILL;name=Omar;phone=01234567890;email=omar@x.com").command!!
+        assertEquals("FILL", command.type)
+        assertEquals("Omar", command.params["name"])
+    }
+
+    @Test
+    fun `color command is not supported`() {
+        val reply = parser.parse("I changed it||Color=BLUE")
+        assertEquals("I changed it", reply.text)
+        assertNull(reply.command)
+    }
+
+    @Test
+    fun `extra spaces are trimmed`() {
+        val reply = parser.parse("  Done  ||  fav ; id = 5 ; value = 1  ")
+        assertEquals("Done", reply.text)
+        assertEquals("FAV", reply.command!!.type)
+        assertEquals("5", reply.command!!.params["id"])
+        assertEquals("1", reply.command!!.params["value"])
+    }
+
+    @Test
+    fun `unknown command is ignored but still hidden`() {
+        val reply = parser.parse("Sure||DANCE;id=1")
+        assertEquals("Sure", reply.text)
+        assertNull(reply.command)
+    }
+
+    @Test
+    fun `malformed command parts are skipped`() {
+        val command = parser.parse("Ok||DELETE;5;id=7").command!!
+        assertEquals("7", command.params["id"])
+        assertEquals(1, command.params.size)
+    }
+
+    @Test
+    fun `empty command after separator`() {
+        val reply = parser.parse("Hello||")
+        assertEquals("Hello", reply.text)
+        assertNull(reply.command)
+    }
+
 }

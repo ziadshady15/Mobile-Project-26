@@ -63,3 +63,5 @@ class ContactValidatorTest {
         assertFalse(validator.isValidEmail("@example.com"))
     }
 }
+
+

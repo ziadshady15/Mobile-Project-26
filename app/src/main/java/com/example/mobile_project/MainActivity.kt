@@ -97,6 +97,12 @@ class MainActivity : AppCompatActivity() {
             loadContacts()
         }
 
+        val extras = intent.extras
+        if (extras != null && extras.containsKey("query")) {
+            etSearch.setText(extras.getString("query"))
+            switchFavorites.isChecked = extras.getBoolean("favOnly", false)
+        }
+
         // to search while typing
         etSearch.doAfterTextChanged { loadContacts() }
 

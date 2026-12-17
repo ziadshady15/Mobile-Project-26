@@ -1,6 +1,8 @@
 package com.example.mobile_project
 
+import android.content.Intent
 import android.content.SharedPreferences
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -11,6 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -40,6 +43,8 @@ class AssistantActivity : AppCompatActivity() {
     private lateinit var chatHistory: JSONArray
     private val apiKey = BuildConfig.GEMINI_API_KEY
     private lateinit var db: ContactDatabase
+    private lateinit var executor: AgentCommandExecutor
+    private val parser = AgentCommandParser()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +59,7 @@ class AssistantActivity : AppCompatActivity() {
         storage = getSharedPreferences("gemini_chat", MODE_PRIVATE)
         chatHistory = JSONArray(storage.getString("history", "[]"))
         db = ContactDatabase.getInstance(this)
+        executor = AgentCommandExecutor(db.contactDao())
 
         val btn_submit = findViewById<Button>(R.id.btn_submit)
         val et_prompt = findViewById<EditText>(R.id.et_prompt)
@@ -85,7 +91,9 @@ class AssistantActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) {
                     getResponse(prompt, buildSystemPrompt(contacts)) { response ->
                         runOnUiThread {
-                            addToChat(getString(R.string.label_assistant), response)
+                            val reply = parser.parse(response)
+                            addToChat(getString(R.string.label_assistant), reply.text)
+                            if (reply.command != null) runCommand(reply.command)
                             btn_submit.isEnabled = true
                         }
                     }
@@ -187,6 +195,84 @@ class AssistantActivity : AppCompatActivity() {
                 "Use the contact ids from this list, if the name is not in the list say so and do not write a command. " +
                 "Phone numbers are Egyptian mobile numbers like 01012345678. " +
                 "These are the saved contacts:\n" + list.ifEmpty { "(no contacts yet)" }
+    }
+
+    private fun runCommand(command: AgentCommand) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = executor.execute(command)
+            withContext(Dispatchers.Main) {
+                when (result.action) {
+                    "TOAST" -> Toast.makeText(this@AssistantActivity, result.message, Toast.LENGTH_SHORT).show()
+                    "CONFIRM_DELETE" -> result.contact?.let { confirmDelete(it) }
+                    "OPEN" -> result.contact?.let { openDetails(it) }
+                    "CALL" -> result.contact?.let { callContact(it) }
+                    "SMS" -> result.contact?.let { smsContact(it, command.params["body"] ?: "") }
+                    "EMAIL" -> result.contact?.let { emailContact(it, command.params["subject"] ?: "") }
+                    "FILTER" -> showFilteredList(command)
+                    "FILL" -> openFilledForm(command)
+                }
+            }
+        }
+    }
+
+    private fun confirmDelete(contact: Contact) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.delete_title)
+            .setMessage(getString(R.string.delete_message, contact.name))
+            .setNegativeButton(R.string.btn_cancel, null)
+            .setPositiveButton(R.string.btn_delete) { _, _ ->
+                lifecycleScope.launch(Dispatchers.IO) {
+                    executor.confirmDelete(contact)
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@AssistantActivity, R.string.contact_deleted, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .show()
+    }
+
+    private fun openDetails(contact: Contact) {
+        val intent = Intent(this, ContactDetailsActivity::class.java)
+        intent.putExtra("contactId", contact.id)
+        startActivity(intent)
+    }
+
+    private fun showFilteredList(command: AgentCommand) {
+        val intent = Intent(this, MainActivity::class.java)
+        intent.putExtra("query", command.params["query"] ?: "")
+        intent.putExtra("favOnly", command.params["favonly"] == "1")
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        startActivity(intent)
+        finish()
+    }
+
+    private fun openFilledForm(command: AgentCommand) {
+        val intent = Intent(this, AddEditContactActivity::class.java)
+        intent.putExtra("name", command.params["name"] ?: "")
+        intent.putExtra("phone", command.params["phone"] ?: "")
+        intent.putExtra("email", command.params["email"] ?: "")
+        startActivity(intent)
+    }
+
+    private fun callContact(contact: Contact) {
+        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${contact.phone}"))
+        startActivity(intent)
+    }
+
+    private fun smsContact(contact: Contact, body: String) {
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${contact.phone}"))
+        intent.putExtra("sms_body", body)
+        startActivity(intent)
+    }
+
+    private fun emailContact(contact: Contact, subject: String) {
+        if (contact.email.isEmpty()) {
+            Toast.makeText(this, R.string.email_missing, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${contact.email}"))
+        intent.putExtra(Intent.EXTRA_SUBJECT, subject)
+        startActivity(intent)
     }
 
     private fun addToChat(who: String, text: String) {

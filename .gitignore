@@ -13,3 +13,12 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Flutter module (generated files)
+flutter_contacts/.android/
+flutter_contacts/.ios/
+flutter_contacts/.dart_tool/
+flutter_contacts/build/
+flutter_contacts/.idea/
+flutter_contacts/*.iml
+.idea/kotlinc.xml

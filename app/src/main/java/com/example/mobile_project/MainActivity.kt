@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
+import io.flutter.embedding.android.FlutterActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,6 +76,11 @@ class MainActivity : AppCompatActivity() {
         val btnAdd = findViewById<Button>(R.id.btn_add)
         btnAdd.setOnClickListener {
             startActivity(Intent(this, AddEditContactActivity::class.java))
+        }
+
+        val btnFlutter = findViewById<Button>(R.id.btn_flutter)
+        btnFlutter.setOnClickListener {
+            startActivity(FlutterActivity.createDefaultIntent(this))
         }
 
 

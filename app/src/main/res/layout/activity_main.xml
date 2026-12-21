@@ -10,41 +10,42 @@
     tools:context=".MainActivity">
 
     <!-- App bar -->
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/primary_blue"
-    android:gravity="center_vertical"
-    android:minHeight="64dp"
-    android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="8dp">
-
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:background="@color/primary_blue"
+        android:gravity="center_vertical"
+        android:minHeight="64dp"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
 
-        <TextView
-            android:id="@+id/txt_title"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/list_title"
-            android:textColor="@color/white"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/txt_subtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/list_subtitle"
-            android:textColor="@color/surface_variant"
-            android:textSize="12sp" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/txt_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/list_title"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txt_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/list_subtitle"
+                android:textColor="@color/surface_variant"
+                android:textSize="12sp" />
+        </LinearLayout>
+
         <ImageButton
             android:id="@+id/btn_assistant"
             android:layout_width="48dp"
@@ -52,6 +53,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_assistant"
             android:src="@drawable/ic_assistant" />
+
         <ImageButton
             android:id="@+id/btn_about"
             android:layout_width="48dp"
@@ -60,6 +62,7 @@
             android:contentDescription="@string/cd_about"
             android:src="@drawable/ic_info" />
     </LinearLayout>
+
     <!-- Search bar -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -94,7 +97,7 @@
             android:textSize="16sp" />
     </LinearLayout>
 
-    <!-- Favorites filter and Add button -->
+    <!-- Favorites filter, Flutter button, and Add button -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -116,10 +119,24 @@
             tools:ignore="UseSwitchCompatOrMaterialXml" />
 
         <Button
+            android:id="@+id/btn_flutter"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_button_outline"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Flutter"
+            android:textAllCaps="false"
+            android:textColor="@color/primary_blue"
+            android:textSize="14sp"
+            app:backgroundTint="@null" />
+
+        <Button
             android:id="@+id/btn_add"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_button_primary"
             android:contentDescription="@string/cd_add"
             android:paddingStart="16dp"
@@ -131,7 +148,7 @@
             app:backgroundTint="@null" />
     </LinearLayout>
 
-    <!-- List and empty state  -->
+    <!-- List and empty state -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_title">Contact Assistant</string>
+    <string name="assistant_hello">Hi! Ask me to add, find, call, message or delete a contact.</string>
+    <string name="hint_prompt">Type your message</string>
+    <string name="btn_send">Send</string>
+    <string name="btn_clear_chat">Clear</string>
+    <string name="chat_cleared">Chat history cleared</string>
+    <string name="missing_api_key">Add GEMINI_API_KEY to local.properties first</string>
+    <string name="cd_assistant">Open the assistant</string>
+    <string name="label_you">You</string>
+    <string name="label_assistant">Assistant</string>
+</resources>

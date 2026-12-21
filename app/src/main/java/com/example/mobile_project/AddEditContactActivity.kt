@@ -64,6 +64,10 @@ class AddEditContactActivity : AppCompatActivity() {
                 etPhone.setText(extras.getString("phone"))
                 etEmail.setText(extras.getString("email"))
             }
+        } else if (extras != null && savedInstanceState == null) {
+            etName.setText(extras.getString("name"))
+            etPhone.setText(extras.getString("phone"))
+            etEmail.setText(extras.getString("email"))
         }
 
         savedInstanceState?.let {

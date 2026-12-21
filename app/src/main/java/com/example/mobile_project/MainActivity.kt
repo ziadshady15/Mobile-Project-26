@@ -78,6 +78,11 @@ class MainActivity : AppCompatActivity() {
         }
 
 
+        val btnAssistant = findViewById<ImageButton>(R.id.btn_assistant)
+        btnAssistant.setOnClickListener {
+            startActivity(Intent(this, AssistantActivity::class.java))
+        }
+
         val btnAbout = findViewById<ImageButton>(R.id.btn_about)
         btnAbout.setOnClickListener {
             startActivity(Intent(this, AboutActivity::class.java))
@@ -90,6 +95,12 @@ class MainActivity : AppCompatActivity() {
             editor.putBoolean("favoritesOnly", isChecked)
             editor.apply()
             loadContacts()
+        }
+
+        val extras = intent.extras
+        if (extras != null && extras.containsKey("query")) {
+            etSearch.setText(extras.getString("query"))
+            switchFavorites.isChecked = extras.getBoolean("favOnly", false)
         }
 
         // to search while typing

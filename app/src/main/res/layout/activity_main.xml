@@ -46,6 +46,13 @@
             android:textSize="12sp" />
     </LinearLayout>
         <ImageButton
+            android:id="@+id/btn_assistant"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_assistant"
+            android:src="@drawable/ic_assistant" />
+        <ImageButton
             android:id="@+id/btn_about"
             android:layout_width="48dp"
             android:layout_height="48dp"
